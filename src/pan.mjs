@@ -327,20 +327,33 @@ function setupMutationObserver() {
  * PAN bus is the backbone of PAN messaging, so it's loaded first
  * - Checks if pan-bus already exists
  * - Creates and inserts it if not found
- * - Loads the pan-bus component immediately
+ * - Loads the appropriate pan-bus version (lite by default)
+ * - Uses enhanced version if enable-routing or debug attributes are set
  *
  * @returns {Promise<void>} Resolves when pan-bus is ready
  * @private
  */
 async function ensurePanBus() {
   // Check if pan-bus already exists in the document
-  if (document.querySelector('pan-bus')) return;
+  let bus = document.querySelector('pan-bus');
 
-  // Create and insert pan-bus element
-  const bus = document.createElement('pan-bus');
-  const target = document.body || document.documentElement;
-  if (target) {
-    target.insertBefore(bus, target.firstChild);
+  if (!bus) {
+    // Create and insert pan-bus element
+    bus = document.createElement('pan-bus');
+    const target = document.body || document.documentElement;
+    if (target) {
+      target.insertBefore(bus, target.firstChild);
+    }
+  }
+
+  // Decide which version to load based on attributes
+  const needsEnhanced = bus.hasAttribute('enable-routing') ||
+                        bus.hasAttribute('debug') ||
+                        bus.hasAttribute('enable-tracing');
+
+  // Override module path to use lite version by default
+  if (!needsEnhanced && !bus.hasAttribute('data-module')) {
+    bus.setAttribute('data-module', new URL('./components/pan-bus-lite.mjs', import.meta.url).href);
   }
 
   // Load the pan-bus component immediately

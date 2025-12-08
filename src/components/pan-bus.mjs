@@ -25,8 +25,9 @@
  * </pan-bus>
  */
 
-import { PanRoutesManager } from './pan-routes.mjs';
-import { PanDebugManager, captureSnapshot } from './pan-debug.mjs';
+// Lazy-load routing and debug features only when needed
+// import { PanRoutesManager } from './pan-routes.mjs';
+// import { PanDebugManager, captureSnapshot } from './pan-debug.mjs';
 
 /**
  * Default configuration values
@@ -198,16 +199,13 @@ class PanBusEnhanced extends HTMLElement {
     // Routing control messages
     document.addEventListener('pan:control', this.onControlMessage, true);
 
-    // Initialize routing if enabled
+    // Initialize routing if enabled (lazy-loaded)
     if (this.config.enableRouting) {
       this._initRouting();
     }
 
-    // Initialize debug manager
-    this.debugManager = new PanDebugManager();
-    if (this.config.enableTracing) {
-      this.debugManager.enableTracing();
-    }
+    // Initialize debug manager (lazy-loaded)
+    this._initDebugManager();
 
     // Set up periodic cleanup
     this._setupCleanup();
@@ -228,11 +226,9 @@ class PanBusEnhanced extends HTMLElement {
       })
     );
 
-    // Expose global API
+    // Expose global API (routes and debug will be set when lazy-loaded)
     if (typeof window !== 'undefined') {
       window.pan = window.pan || {};
-      window.pan.routes = this.routingManager || null;
-      window.pan.debug = this.debugManager || null;
       window.pan.bus = this;
     }
   }
@@ -532,8 +528,8 @@ class PanBusEnhanced extends HTMLElement {
       }
     }
 
-    // Trace message
-    if (this.debugManager) {
+    // Trace message (only if debug manager is loaded)
+    if (this.debugManager && this.debugManager.trace) {
       this.debugManager.trace(msg, matchedRoutes);
     }
 
@@ -672,26 +668,64 @@ class PanBusEnhanced extends HTMLElement {
   }
 
   /**
-   * Initialize routing system
+   * Initialize debug manager (lazy-loaded)
    * @private
    */
-  _initRouting() {
+  async _initDebugManager() {
+    if (this.debugManager) return;
+
+    try {
+      // Lazy-load debug module (4KB saved until needed)
+      const { PanDebugManager } = await import('./pan-debug.mjs');
+      this.debugManager = new PanDebugManager();
+
+      if (this.config.enableTracing) {
+        this.debugManager.enableTracing();
+      }
+
+      this._log('Debug manager initialized (lazy-loaded)');
+
+      // Expose to window.pan
+      if (typeof window !== 'undefined' && window.pan) {
+        window.pan.debug = this.debugManager;
+      }
+    } catch (err) {
+      this._error('Failed to load debug manager', err);
+    }
+  }
+
+  /**
+   * Initialize routing system (lazy-loaded)
+   * @private
+   */
+  async _initRouting() {
     if (this.routingManager) return;
 
-    this.routingManager = new PanRoutesManager(this);
-    this._log('Routing system initialized');
+    try {
+      // Lazy-load routing module (12KB saved until needed)
+      const { PanRoutesManager } = await import('./pan-routes.mjs');
+      this.routingManager = new PanRoutesManager(this);
+      this._log('Routing system initialized (lazy-loaded)');
 
-    // Listen for routing errors
-    this.routingManager.onError((error) => {
-      this._error('Routing error', error);
-      document.dispatchEvent(
-        new CustomEvent('pan:routes.error', {
-          bubbles: true,
-          composed: true,
-          detail: error
-        })
-      );
-    });
+      // Listen for routing errors
+      this.routingManager.onError((error) => {
+        this._error('Routing error', error);
+        document.dispatchEvent(
+          new CustomEvent('pan:routes.error', {
+            bubbles: true,
+            composed: true,
+            detail: error
+          })
+        );
+      });
+
+      // Expose to window.pan
+      if (typeof window !== 'undefined' && window.pan) {
+        window.pan.routes = this.routingManager;
+      }
+    } catch (err) {
+      this._error('Failed to load routing system', err);
+    }
   }
 
   /**

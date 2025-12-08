@@ -6,9 +6,21 @@
 [![Tests](https://img.shields.io/badge/tests-335%20passing-brightgreen.svg)](#)
 [![npm](https://img.shields.io/npm/dm/@larcjs/core.svg)](https://www.npmjs.com/package/@larcjs/core)
 
-> **Lightweight Asynchronous Relay Core** — The PAN (Page Area Network) messaging bus implementation
+> **Full-featured PAN messaging bus** — Complete messaging infrastructure with routing & debugging
 
 LARC Core provides the foundational messaging infrastructure for building loosely-coupled, event-driven web applications. It implements the PAN (Page Area Network) protocol, enabling seamless communication between components, iframes, workers, and tabs.
+
+## 📦 Package Options
+
+| Package | Size | Use When |
+|---------|------|----------|
+| **[@larcjs/core-lite](../packages/core-lite)** | 9KB | ✅ You want the smallest bundle<br>✅ You only need pub/sub messaging |
+| **@larcjs/core** (this package) | 40KB | ✅ You need routing or debugging<br>✅ You want batteries-included |
+| **À la carte** | Custom | ✅ core-lite + [@larcjs/core-routing](../packages/core-routing)<br>✅ core-lite + [@larcjs/core-debug](../packages/core-debug) |
+
+**💡 Recommendation:** Start with `@larcjs/core-lite` (9KB) and add routing/debug only if needed.
+
+See [PACKAGES.md](../PACKAGES.md) for detailed comparison and migration guide.
 
 ## Features
 
@@ -16,7 +28,7 @@ LARC Core provides the foundational messaging infrastructure for building loosel
 - 🔌 **Loose coupling** — Components depend on topic contracts, not imports
 - 🌐 **Framework friendly** — Works *with* React, Vue, Angular - not as a replacement
 - 📬 **Rich messaging** — Pub/sub, request/reply, retained messages, cross-tab mirroring
-- 🎯 **Lightweight** — ~5KB minified, no dependencies (vs 400-750KB for typical React stack)
+- 🎯 **Lightweight** — 40KB minified (128KB unminified), no dependencies (vs 400-750KB for typical React stack)
 - ⚡ **Performance** — 300k+ messages/second, zero memory leaks
 - 🔒 **Security** — Built-in message validation and sanitization
 - 🔀 **Dynamic Routing** — Runtime-configurable message routing with transforms and actions
@@ -593,7 +605,13 @@ const { publish } = usePanPublish();
 - **Throughput:** 300,000+ messages/second
 - **Latency:** <1ms per message (local)
 - **Memory:** Zero leaks, constant memory usage
-- **Bundle size:** ~12KB minified
+- **Bundle size:** 40KB minified (128KB unminified source)
+  - `pan.min.mjs`: 3.4KB (13KB unminified)
+  - `pan-bus.min.mjs`: 12KB (23KB unminified)
+  - `pan-client.min.mjs`: 8KB (15KB unminified)
+  - `pan-routes.min.mjs`: 6KB (28KB unminified)
+  - `pan-storage.min.mjs`: 5KB (18KB unminified)
+  - `pan-debug.min.mjs`: 5KB (13KB unminified)
 
 ## Contributing
 
