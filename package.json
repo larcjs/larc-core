@@ -1,6 +1,6 @@
 {
   "name": "@larcjs/core",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "LARC Core - Lightweight Asynchronous Relay Core: The PAN (Page Area Network) messaging bus implementation",
   "type": "module",
   "main": "./src/index.js",
@@ -68,12 +68,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/larcjs/core.git"
+    "url": "git+https://github.com/larcjs/larc.git",
+    "directory": "core"
   },
   "bugs": {
-    "url": "https://github.com/larcjs/core/issues"
+    "url": "https://github.com/larcjs/larc/issues"
   },
-  "homepage": "https://github.com/larcjs/core#readme",
+  "homepage": "https://larcjs.com",
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "c8": "^10.1.3",
